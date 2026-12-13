@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Skhej</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7f6; --card:#ffffff; --card2:#eef1ef; --ink:#171f1c; --muted:#6b7a75; --line:#e2e8e5;
+  --teal:#0f766e; --teal-dark:#0b4f4a; --teal-light:#e6f4f1; --amber:#d97706; --amber-bg:#fff7e6;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#101613; --card:#1a211e; --card2:#232c28; --ink:#edf2f0; --muted:#9aaba5; --line:#2c3833; --teal:#2dd4bf; --teal-light:#17332e; --amber-bg:#2a2110; }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Manrope",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit}
+button{min-height:44px;cursor:pointer}
+a{color:var(--teal)}
+
+/* App bar — like a real tool, not a landing page */
+.appbar{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.appbar-inner{max-width:880px;margin:0 auto;padding:14px 16px 0}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.02em;line-height:1}
+.brand span{font-weight:600;color:var(--muted);font-size:13px;display:block;margin-top:3px;letter-spacing:0}
+.summary{font-size:13px;font-weight:700;color:var(--muted);text-align:right;line-height:1.3}
+.summary b{color:var(--ink);font-size:14px}
+.nav{display:flex;gap:2px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14px;padding:10px 14px;border-bottom:2px solid transparent;white-space:nowrap;min-height:44px}
+.nav button.active{color:var(--ink);border-bottom-color:var(--teal)}
+.nav .badge{background:var(--teal);color:#fff;font-size:11px;padding:1px 6px;border-radius:999px;margin-left:5px;vertical-align:1px}
+.nav button.active .badge{background:var(--teal)}
+
+.wrap{max-width:880px;margin:0 auto;padding:16px}
+.view.hidden{display:none!important}
+
+/* Week strip — quiet */
+.week{display:flex;gap:6px;margin-bottom:16px}
+.day{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center}
+.day small{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.day b{font-size:16px;line-height:1.2}
+.day.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.day.active small{color:var(--bg);opacity:.7}
+
+/* Section header */
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.sec-head h2{font-size:16px;margin:0;font-weight:800;letter-spacing:-.01em}
+.sec-head p{margin:0;font-size:13px;color:var(--muted)}
+
+/* Filters */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 11px;border-radius:999px;font-weight:700;font-size:13px;min-height:36px}
+.chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Jobs — single list */
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.job{display:flex;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}
+.job:first-child{border-top:none}
+.time{width:58px;flex-shrink:0;padding-top:1px}
+.time b{display:block;font-size:13px;line-height:1.2}
+.time span{font-size:12px;color:var(--muted);font-weight:600}
+.job-main{flex:1;min-width:0}
+.job-top{display:flex;justify-content:space-between;gap:10px}
+.job-top b{font-size:15px}
+.price{font-weight:800;font-size:14px}
+.meta{color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px}
+.crewline{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--muted);flex-wrap:wrap}
+.avatars{display:inline-flex}
+.avatar{width:24px;height:24px;border-radius:50%;background:#fde68a;color:#231a00;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;border:2px solid var(--card);margin-left:-6px}
+.avatar:first-child{margin-left:0}
+.status-btn{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-weight:700;font-size:13px;background:var(--card);color:var(--ink);width:100%;text-align:center}
+.status-btn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.status-btn.done{background:var(--teal-light);color:var(--teal-dark);border-color:transparent;cursor:default}
+@media(prefers-color-scheme:dark){.status-btn.done{color:#99f6e4}}
+.status-btn.paid{background:#dcfce7;color:#166534;border-color:transparent;cursor:default}
+.status-btn.mark-paid{background:var(--card);color:var(--teal);border-color:var(--teal);margin-top:8px}
+@media(prefers-color-scheme:dark){.status-btn.paid{background:#14532d;color:#bbf7d0}}
+.pay-badge{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap;line-height:1}
+.pay-badge.unpaid{background:var(--amber-bg);color:var(--amber)}
+.pay-badge.paid{background:#dcfce7;color:#166534}
+@media(prefers-color-scheme:dark){.pay-badge.paid{background:#14532d;color:#bbf7d0}}
+.btn.paid{background:#dcfce7;color:#166534;border-color:transparent}
+@media(prefers-color-scheme:dark){.btn.paid{background:#14532d;color:#bbf7d0}}
+a.status-btn{display:block;text-decoration:none}
+a.status-btn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+a.status-btn.done-link{background:var(--teal-light);color:var(--teal-dark);border-color:transparent}
+.job-text-row{margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.onway-link{font-size:13px;font-weight:800;color:var(--teal);text-decoration:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 11px;display:inline-flex;align-items:center;min-height:36px}
+.onway-note{font-size:12px;color:var(--muted);font-weight:600}
+
+/* Reminders */
+.reminder{padding:14px 16px;border-top:1px solid var(--line)}
+.reminder:first-child{border-top:none}
+.msg{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;margin-top:10px}
+.rem-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 13px;font-weight:700;font-size:13.5px;min-height:40px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn.sent{background:var(--teal-light);color:var(--teal-dark);border-color:transparent}
+.msg-hint{font-size:12px;color:var(--muted);line-height:1.45;margin-top:8px}
+.empty{padding:24px 16px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+
+/* Clients */
+.client-row{display:flex;gap:12px;padding:13px 16px;border-top:1px solid var(--line);align-items:flex-start}
+.client-row:first-child{border-top:none}
+.client-row b{font-size:14.5px}
+.client-row small{color:var(--muted);font-size:12.5px;line-height:1.4;display:block}
+.due{font-size:11px;font-weight:800;padding:4px 7px;border-radius:999px;background:var(--amber-bg);color:var(--amber);white-space:nowrap}
+.due.later{background:var(--card2);color:var(--muted)}
+.crew-pill{font-size:11px;font-weight:700;background:var(--card2);padding:3px 7px;border-radius:999px}
+.phone{font-size:12.5px;color:var(--teal);font-weight:700;text-decoration:none}
+.import-panel{border:1.5px dashed var(--line);border-radius:var(--radius);padding:16px;background:var(--card);margin-bottom:12px;text-align:left}
+.import-panel h3{margin:0 0 4px;font-size:15px}
+.import-panel p{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+.import-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.import-status{margin-top:10px;font-size:13px;font-weight:700;display:none}
+.import-status.show{display:block}
+.import-status.ok{color:var(--teal)}
+.import-status.err{color:#b91c1c}
+.cols{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.cols b{color:var(--ink)}
+
+/* Booking */
+.field label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+select,input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.card-pad{padding:16px}
+.slotgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px}
+@media(max-width:640px){.slotgrid{grid-template-columns:1fr 1fr}}
+.slotday h3{font-size:13px;margin:0 0 8px}
+.slotday h3 span{color:var(--muted);font-weight:600}
+.slot{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 10px;font-weight:700;font-size:13.5px;margin-bottom:7px;min-height:44px}
+.slot small{display:block;font-weight:600;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.3}
+.slot.default{border-color:var(--amber);background:var(--amber-bg)}
+.slot.selected{background:var(--teal);color:#fff;border-color:var(--teal)}
+.slot.selected small{color:#d9f0e8}
+.slot.booked{opacity:.5;cursor:not-allowed}
+.slot.booked .t{text-decoration:line-through}
+.slot.confirmed{background:var(--teal-light);color:var(--teal-dark);border-color:var(--teal)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:0 16px;font-size:12px;color:var(--muted);font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line)}
+.confirmbar{margin:0 16px 16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.confirmbar p{margin:0;flex:1;min-width:180px;font-size:13.5px;line-height:1.5}
+
+/* Form */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+@media(max-width:560px){.form{grid-template-columns:1fr}}
+.form label{font-size:13px;font-weight:700;display:block}
+.form label span{display:block;margin-bottom:6px}
+.full{grid-column:1/-1}
+.footnote{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px);background:#111;color:#fff;padding:11px 16px;border-radius:999px;font-weight:700;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+details.msg-details{margin-top:12px}
+details.msg-details summary{font-size:13px;font-weight:700;color:var(--teal);cursor:pointer;padding:6px 0}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="appbar-inner">
+    <div class="toprow">
+      <div class="brand">Suaby's Cleaning<span>Tuesday, Dec 8 · Austin</span></div>
+      <div class="summary"><b id="headerSummary">6 jobs · $970</b><br><span id="headerDone">2 done · 1 paid</span></div>
+    </div>
+    <nav class="nav" role="tablist" aria-label="Main">
+      <button class="active" data-view="schedule">Schedule</button>
+      <button data-view="reminders">Reminders <span class="badge" id="tabCount">1</span></button>
+      <button data-view="clients">Clients</button>
+      <button data-view="booking">Booking</button>
+      <button data-view="add">+ Add job</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- SCHEDULE -->
+  <section id="view-schedule" class="view">
+    <div class="week" aria-label="This week">
+      <div class="day"><small>Mon</small><b>7</b></div>
+      <div class="day active"><small>Tue</small><b>8</b></div>
+      <div class="day"><small>Wed</small><b>9</b></div>
+      <div class="day"><small>Thu</small><b>10</b></div>
+      <div class="day"><small>Fri</small><b>11</b></div>
+      <div class="day"><small>Sat</small><b>12</b></div>
+    </div>
+
+    <div class="sec-head"><h2>Today</h2><p>On my way → Done → Payment complete</p></div>
+    <div class="filters" id="filters">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="Crew A">Crew A · 2</button>
+      <button class="chip" data-filter="Crew B">Crew B · 2</button>
+      <button class="chip" data-filter="Team of 3">Team of 3</button>
+    </div>
+    <div class="list" id="jobList"></div>
+  </section>
+
+  <!-- REMINDERS -->
+  <section id="view-reminders" class="view hidden">
+    <div class="sec-head"><h2>Payment reminders</h2><p>Created when a job is done · Mark payment complete when paid</p></div>
+    <div class="card">
+      <div id="reminderList"></div>
+      <div id="reminderEmpty" class="empty hidden">No reminders waiting.<br>Mark a job done in Schedule and one will appear here.</div>
+    </div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section id="view-clients" class="view hidden">
+    <div class="sec-head"><h2>Clients</h2><p id="clientCountLabel">8 clients</p></div>
+
+    <div class="import-panel" id="importPanel">
+      <h3>Import from Excel</h3>
+      <p>Add Suaby's client sheet (.xlsx, .xls or .csv) — names, phone numbers, frequency and last cleaned will fill the roster and booking page. Phone numbers are used to pre-fill Messages.</p>
+      <div class="import-actions">
+        <button class="btn primary" id="importBtn" type="button">Import Excel sheet</button>
+        <button class="btn" id="templateBtn" type="button">Download template</button>
+        <button class="btn" id="resetDemoBtn" type="button">Reset demo</button>
+      </div>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="hidden" />
+      <div class="import-status" id="importStatus" role="status"></div>
+      <div class="cols">
+        <b>Columns your sheet needs</b> — header row, any order:<br>
+        Name · Phone · Area · Frequency · Last Cleaned · Duration · Crew Size · Default Day · Default Time · Next Due<br>
+        <span>Only <b>Name</b> is required. Phone can be like 512-555-0123. Frequency: Weekly, Every 2 weeks, Monthly.</span>
+      </div>
+    </div>
+
+    <div class="card"><div id="rosterList"></div></div>
+    <p style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px">Frequency and last cleaned decide who is due. Default slot is what gets held each week. Imported numbers appear under each client and are used in Reminders → Open in Messages.</p>
+  </section>
+
+  <!-- BOOKING -->
+  <section id="view-booking" class="view hidden">
+    <div class="sec-head"><h2>Client booking page</h2><p>Week of Dec 14</p></div>
+    <div class="card">
+      <div class="card-pad">
+        <div class="field" style="max-width:360px">
+          <label for="clientPicker">Preview as</label>
+          <select id="clientPicker"></select>
+        </div>
+        <details class="msg-details">
+          <summary>Preview Monday message</summary>
+          <div class="msg" id="inquiryMsg"></div>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" id="openInquirySms" href="#">Open in Messages</a><button class="btn" id="copyInquiry">Copy message</button></div>
+          <p class="msg-hint">Opens iMessage / SMS with the text filled in — you tap send there.</p>
+        </details>
+      </div>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--amber-bg);border-color:var(--amber)"></span>Usual slot</span>
+        <span><span class="sw" style="background:var(--bg)"></span>Available</span>
+        <span><span class="sw" style="background:var(--card2);opacity:.6"></span>Taken</span>
+        <span><span class="sw" style="background:var(--teal)"></span>Selected</span>
+      </div>
+      <div class="slotgrid" id="slotGrid"></div>
+      <div class="confirmbar"><p id="confirmText">No slot picked yet.</p><button class="btn primary" id="confirmSlot" disabled>Confirm slot</button></div>
+    </div>
+  </section>
+
+  <!-- ADD -->
+  <section id="view-add" class="view hidden">
+    <div class="sec-head"><h2>Add a job</h2><p>For today</p></div>
+    <div class="card">
+      <form class="form" id="addForm">
+        <label><span>Customer</span><input required name="customer" placeholder="e.g. Jordan M."></label>
+        <label><span>Time</span><input required name="time" placeholder="e.g. 1:30 PM"></label>
+        <label><span>Neighbourhood</span><input required name="area" placeholder="e.g. Hyde Park"></label>
+        <label><span>Price ($)</span><input required name="price" type="number" min="40" step="5" placeholder="150"></label>
+        <label><span>Clean type</span><select name="service"><option>Regular clean</option><option>Deep clean</option><option>Move-out clean</option><option>First-time clean</option></select></label>
+        <label><span>Crew</span><select name="crew"><option value="Crew A|Suaby,Ana">Crew A — Suaby + Ana · 2</option><option value="Crew B|Lucia,Carmen">Crew B — Lucia + Carmen · 2</option><option value="Team of 3|Suaby,Ana,Lucia">Team of 3 — Suaby + Ana + Lucia</option><option value="Team of 3|Suaby,Lucia,Carmen">Team of 3 — Suaby + Lucia + Carmen</option></select></label>
+        <label class="full"><span>Notes</span><input name="notes" placeholder="e.g. 3 bed / 2 bath"></label>
+        <div class="full"><button class="btn primary" type="submit" style="width:100%">Add to schedule</button></div>
+      </form>
+    </div>
+  </section>
+
+  <p class="footnote">Prototype · Demo data only</p>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+var jobs=[
+ {id:1,time:"8:00 AM",dur:"2 hrs",customer:"Maria G.",area:"Mueller",service:"Regular clean",crew:"Crew A",team:["Suaby","Ana"],price:140,status:"done",payment:"paid",notes:"2 bed / 2 bath · Dog at home"},
+ {id:2,time:"9:00 AM",dur:"2.5 hrs",customer:"James T.",area:"Round Rock",service:"Deep clean",crew:"Crew B",team:["Lucia","Carmen"],price:210,status:"done",payment:"unpaid",notes:"3 bed / 2 bath · First deep clean"},
+ {id:3,time:"10:30 AM",dur:"2 hrs",customer:"Danielle R.",area:"Cedar Park",service:"Regular clean",crew:"Crew A",team:["Suaby","Ana"],price:150,status:"ontheway",payment:"pending",notes:"3 bed / 2 bath · Key under mat"},
+ {id:4,time:"12:00 PM",dur:"1.5 hrs",customer:"Priya S.",area:"East Austin",service:"Regular clean",crew:"Crew B",team:["Lucia","Carmen"],price:125,status:"ontheway",payment:"pending",notes:"2 bed / 1 bath · Biweekly"},
+ {id:5,time:"1:00 PM",dur:"2 hrs",customer:"Sofia M.",area:"Zilker",service:"First-time clean",crew:"Crew A",team:["Suaby","Ana"],price:165,status:"scheduled",payment:"pending",notes:"2 bed / 2 bath · New client"},
+ {id:6,time:"3:30 PM",dur:"3 hrs",customer:"Kevin L.",area:"Downtown",service:"Move-out clean",crew:"Team of 3",team:["Suaby","Lucia","Carmen"],price:180,status:"scheduled",payment:"pending",notes:"Studio · Keys from leasing office"}
+];
+var avatarColors={Suaby:"#f2b33d",Ana:"#bfe3d6",Lucia:"#fde68a",Carmen:"#fecaca"};
+function initials(n){return n.split(" ").map(function(x){return x[0]}).join("").slice(0,2).toUpperCase()}
+function teamAvatars(team){return '<span class="avatars">'+team.map(function(n){return '<span class="avatar" style="background:'+(avatarColors[n]||"#f2b33d")+'">'+initials(n)+'</span>'}).join("")+'</span>'}
+var reminders=[
+ {jobId:1,customer:"Maria G.",price:140,due:"Fri, Dec 11",sent:true,paid:true},
+ {jobId:2,customer:"James T.",price:210,due:"Fri, Dec 11",sent:false,paid:false}
+];
+var filter="all";
+var flow=["scheduled","ontheway","done"];
+var labels={scheduled:"On the way →",ontheway:"Mark done",done:"Done — reminder ready"};
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
+function money(n){return "$"+n}
+function statusLabel(s){return s==="done"?"Done":s==="ontheway"?"On the way":"Scheduled"}
+function cleanPhone(p){if(!p)return "";var d=String(p).replace(/[^\d+]/g,"");return d}
+function findClientPhone(name){if(!name||typeof clients==="undefined")return "";var c=clients.find(function(x){return x.name===name});return c?cleanPhone(c.phone||""):""}
+function smsHref(text,phone){var isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent||"");var num=cleanPhone(phone||"");if(isIOS){return num?("sms:"+num+"&body="+encodeURIComponent(text)):("sms:&body="+encodeURIComponent(text))}return num?("sms:"+num+"?body="+encodeURIComponent(text)):("sms:?body="+encodeURIComponent(text))}
+function firstName(n){return (n||"there").split(" ")[0]}
+function paymentMsg(customer,price,due){return "Hi "+firstName(customer)+", thank you for today's clean with Suaby's Cleaning Service!\n\nYour total is "+money(price)+", due by "+due+".\nYou can pay here: [your pay link]\n\nThank you — see you next time!\n— Suaby's team"}
+function onMyWayMsg(j){return "Hi "+firstName(j.customer)+", it's Suaby's Cleaning Service — we're on our way!\n\n"+j.crew+" ("+j.team.join(" + ")+") will arrive around "+j.time+" for your "+j.service.toLowerCase()+" in "+j.area+" (about "+j.dur+").\n\nSee you soon! — Suaby's team"}
+function openSms(href){setTimeout(function(){var a=document.createElement("a");a.href=href;a.style.display="none";document.body.appendChild(a);a.click();a.remove()},180)}
+function render(){
+  var list=document.getElementById("jobList");
+  var filtered=jobs.filter(function(j){return filter==="all"||j.crew===filter});
+  list.innerHTML=filtered.map(function(j){
+    var isDone=j.status==="done";
+    var isPaid=j.payment==="paid";
+    var phone=findClientPhone(j.customer);
+    var mainBtn, textRow="";
+    if(isDone && isPaid){
+      mainBtn='<button class="status-btn paid" disabled>✓ Payment complete</button>';
+      textRow='<div class="job-text-row"><span class="onway-note">Paid — all set for this job'+(phone?' · '+phone:'')+'</span></div>';
+    } else if(isDone){
+      mainBtn='<a class="status-btn done-link" href="'+smsHref(paymentMsg(j.customer,j.price,"Fri, Dec 11"),phone)+'" data-paylink="'+j.id+'">Payment text — Open in Messages</a><button class="status-btn mark-paid" data-markpaid="'+j.id+'">Mark payment complete</button>';
+      textRow='<div class="job-text-row"><span class="onway-note">Done — payment reminder is also in the Reminders tab'+(phone?' · to '+phone:'')+'</span></div>';
+    } else if(j.status==="ontheway"){
+      mainBtn='<a class="status-btn primary" href="'+smsHref(paymentMsg(j.customer,j.price,"Fri, Dec 11"),phone)+'" data-done="'+j.id+'">Mark done — open payment text →</a>';
+      textRow='<div class="job-text-row"><a class="onway-link" href="'+smsHref(onMyWayMsg(j),phone)+'" data-onway="'+j.id+'">Text again: On my way</a>'+(phone?'<span class="onway-note">to '+phone+'</span>':'<span class="onway-note">no number yet — import sheet in Clients</span>')+'</div>';
+    } else {
+      mainBtn='<a class="status-btn primary" href="'+smsHref(onMyWayMsg(j),phone)+'" data-onway="'+j.id+'">On my way — text '+firstName(j.customer)+' →</a>';
+      textRow='<div class="job-text-row"><a class="onway-link" href="'+smsHref(paymentMsg(j.customer,j.price,"Fri, Dec 11"),phone)+'" data-done="'+j.id+'">Mark done</a>'+(phone?'<span class="onway-note">texts '+phone+'</span>':'<span class="onway-note">no number yet — import sheet in Clients</span>')+'</div>';
+    }
+    var payBadge = isPaid ? '<span class="pay-badge paid">✓ Payment complete</span>' : (isDone ? '<span class="pay-badge unpaid">Awaiting payment</span>' : '');
+    return '<div class="job"><div class="time"><b>'+j.time+'</b><span>'+j.dur+'</span></div>'
+    +'<div class="job-main"><div class="job-top"><b>'+j.customer+' · '+j.area+'</b><span class="price">'+money(j.price)+'</span></div>'
+    +'<div class="meta">'+j.service+' · '+j.notes+'</div>'
+    +'<div class="crewline">'+teamAvatars(j.team)+'<span>'+j.crew+' · '+j.team.join(" + ")+' · '+statusLabel(j.status)+'</span>'+payBadge+'</div>'
+    + mainBtn + textRow + '</div></div>';
+  }).join("") || '<div class="empty">No jobs for this crew today.</div>';
+  document.querySelectorAll("[data-advance]").forEach(function(b){b.addEventListener("click",function(){advance(parseInt(b.getAttribute("data-advance")))})});
+  document.querySelectorAll("[data-onway]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var href=a.getAttribute("href");var j=jobs.find(function(x){return x.id===parseInt(a.getAttribute("data-onway"))});if(j&&j.status==="scheduled"){j.status="ontheway";render()}toast("On my way — opening Messages");openSms(href)})});
+  document.querySelectorAll("[data-done]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var href=a.getAttribute("href");markDone(parseInt(a.getAttribute("data-done")));toast("Done — opening payment text in Messages");openSms(href)})});
+  document.querySelectorAll("[data-paylink]").forEach(function(a){a.addEventListener("click",function(){toast("Opening payment text in Messages")})});
+  document.querySelectorAll("[data-markpaid]").forEach(function(b){b.addEventListener("click",function(){markPaymentComplete(parseInt(b.getAttribute("data-markpaid")));toast("Payment complete ✓")})});
+
+  var rl=document.getElementById("reminderList");
+  document.getElementById("reminderEmpty").classList.toggle("hidden",reminders.length>0);
+  rl.innerHTML=reminders.map(function(r,i){
+    var phone=findClientPhone(r.customer);
+    var msg=paymentMsg(r.customer,r.price,r.due);
+    var phoneLabel=phone?(' · '+phone):' · no number yet — import sheet to add';
+    var payBadge=r.paid?'<span class="pay-badge paid">✓ Payment complete</span>':'<span class="pay-badge unpaid">Awaiting payment</span>';
+    var payBtn=r.paid?'<button class="btn paid" disabled>✓ Payment complete</button>':'<button class="btn" data-paidrem="'+i+'">Mark payment complete</button>';
+    var hint=r.paid?'Payment received — no need to chase this one.':(phone?'Opens Messages to '+phone+' with text filled in — you tap send there.':'Add this client\'s number via Clients → Import to pre-fill the recipient.');
+    return '<div class="reminder"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b>'+r.customer+' — '+money(r.price)+'</b><span style="font-size:12px;font-weight:700;color:var(--muted)">Due '+r.due+'</span></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">'+payBadge+'<span style="font-size:12.5px;color:var(--muted)">'+phoneLabel+'</span></div><div class="msg">'+msg.replace(/</g,"&lt;")+'</div><div class="rem-actions"><a class="btn primary" href="'+smsHref(msg,phone)+'">Open in Messages</a><button class="btn" data-copy="'+i+'">Copy</button><button class="btn '+(r.sent?"sent":"")+'" data-sent="'+i+'">'+(r.sent?"Sent ✓":"Mark as sent")+'</button>'+payBtn+'</div><p class="msg-hint">'+hint+'</p></div>';
+  }).join("");
+  document.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",function(){var r=reminders[parseInt(b.getAttribute("data-copy"))];var txt="Hi "+r.customer.split(" ")[0]+", thank you for today's clean with Suaby's Cleaning Service! Your total is "+money(r.price)+", due by "+r.due+". You can pay here: [your pay link] Thank you! — Suaby's team"; if(navigator.clipboard){navigator.clipboard.writeText(txt)} toast("Copied — paste into a text")})});
+  document.querySelectorAll("[data-sent]").forEach(function(b){b.addEventListener("click",function(){var i=parseInt(b.getAttribute("data-sent"));reminders[i].sent=true;render();toast("Marked as sent")})});
+  document.querySelectorAll("[data-paidrem]").forEach(function(b){b.addEventListener("click",function(){var r=reminders[parseInt(b.getAttribute("data-paidrem"))];if(r)markPaymentComplete(r.jobId);toast("Payment complete ✓")})});
+
+  var done=jobs.filter(function(j){return j.status==="done"}).length;
+  var paidCount=jobs.filter(function(j){return j.payment==="paid"}).length;
+  var total=jobs.reduce(function(s,j){return s+j.price},0);
+  var waiting=reminders.filter(function(r){return !r.paid}).length;
+  document.getElementById("headerSummary").textContent=jobs.length+" jobs · "+money(total);
+  document.getElementById("headerDone").textContent=done+" done · "+paidCount+" paid";
+  document.getElementById("tabCount").textContent=waiting;
+  document.getElementById("tabCount").style.display=waiting?"inline-block":"none";
+}
+function markDone(id){
+  var j=jobs.find(function(x){return x.id===id}); if(!j) return null;
+  j.status="done";
+  if(j.payment==="pending"||!j.payment) j.payment="unpaid";
+  if(!reminders.find(function(r){return r.jobId===id})){reminders.unshift({jobId:id,customer:j.customer,price:j.price,due:"Fri, Dec 11",sent:false,paid:false})}
+  render();
+  return j;
+}
+function markPaymentComplete(id){
+  var j=jobs.find(function(x){return x.id===id});
+  if(j){ j.payment="paid"; if(j.status!=="done") j.status="done"; }
+  var r=reminders.find(function(x){return x.jobId===id});
+  if(r){ r.paid=true; r.sent=true; }
+  render();
+}
+function advance(id){
+  var j=jobs.find(function(x){return x.id===id}); if(!j) return;
+  var idx=flow.indexOf(j.status); if(idx<flow.length-1) j.status=flow[idx+1];
+  if(j.status==="done"){
+    markDone(id);
+  } else {
+    render();
+  }
+}
+document.querySelectorAll("#filters .chip").forEach(function(c){c.addEventListener("click",function(){document.querySelectorAll("#filters .chip").forEach(function(x){x.classList.remove("active")});c.classList.add("active");filter=c.getAttribute("data-filter");render()})});
+
+function showView(v){
+  document.querySelectorAll(".nav button").forEach(function(x){x.classList.toggle("active",x.getAttribute("data-view")===v)});
+  ["schedule","reminders","clients","booking","add"].forEach(function(name){
+    document.getElementById("view-"+name).classList.toggle("hidden",name!==v);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".nav button").forEach(function(t){t.addEventListener("click",function(){showView(t.getAttribute("data-view"))})});
+
+document.getElementById("addForm").addEventListener("submit",function(e){e.preventDefault();var f=new FormData(e.target);var crewVal=(f.get("crew")||"Crew A|Suaby,Ana").split("|");jobs.push({id:Date.now(),time:f.get("time"),dur:"2 hrs",customer:f.get("customer"),area:f.get("area"),service:f.get("service"),crew:crewVal[0],team:crewVal[1].split(","),price:parseInt(f.get("price"))||0,status:"scheduled",payment:"pending",notes:f.get("notes")||"Regular visit"});e.target.reset();filter="all";document.querySelectorAll("#filters .chip").forEach(function(x){x.classList.toggle("active",x.getAttribute("data-filter")==="all")});render();toast("Added — "+crewVal[0]+", team of "+crewVal[1].split(",").length);showView("schedule")});
+
+var demoClients=[
+ {name:"Maria G.",phone:"512-555-0114",area:"Mueller",dur:"2 hrs",crewSize:2,freq:"Weekly",last:"Dec 1",defDay:"Tue",defTime:"8:00 AM",next:"Tue, Dec 8",dueNow:true},
+ {name:"James T.",phone:"512-555-0128",area:"Round Rock",dur:"2.5 hrs",crewSize:2,freq:"Every 2 weeks",last:"Nov 24",defDay:"Tue",defTime:"11:00 AM",next:"Tue, Dec 8",dueNow:true},
+ {name:"Priya S.",phone:"512-555-0136",area:"East Austin",dur:"1.5 hrs",crewSize:2,freq:"Every 2 weeks",last:"Nov 24",defDay:"Tue",defTime:"2:00 PM",next:"Tue, Dec 8",dueNow:true},
+ {name:"Danielle R.",phone:"512-555-0141",area:"Cedar Park",dur:"2 hrs",crewSize:2,freq:"Weekly",last:"Dec 1",defDay:"Wed",defTime:"8:00 AM",next:"Wed, Dec 9",dueNow:true},
+ {name:"Elena R.",phone:"512-555-0159",area:"Hyde Park",dur:"2 hrs",crewSize:2,freq:"Weekly",last:"Dec 4",defDay:"Fri",defTime:"8:00 AM",next:"Fri, Dec 11",dueNow:true},
+ {name:"Tom & Lisa W.",phone:"512-555-0162",area:"Circle C",dur:"2.5 hrs",crewSize:3,freq:"Every 2 weeks",last:"Nov 27",defDay:"Fri",defTime:"11:00 AM",next:"Fri, Dec 11",dueNow:true},
+ {name:"Sofia M.",phone:"512-555-0177",area:"Zilker",dur:"2 hrs",crewSize:2,freq:"Monthly",last:"Dec 8 · first",defDay:"Tue",defTime:"2:00 PM",next:"Jan 5",dueNow:false},
+ {name:"Kevin L.",phone:"512-555-0183",area:"Downtown",dur:"3 hrs",crewSize:3,freq:"One-off",last:"Dec 8",defDay:"—",defTime:"",next:"—",dueNow:false}
+];
+var clients=demoClients.slice();
+function esc(s){return String(s||"").replace(/</g,"&lt;")}
+function renderClients(){
+  var el=document.getElementById("rosterList");
+  if(!el) return;
+  document.getElementById("clientCountLabel").textContent=clients.length+(clients.length===1?" client":" clients");
+  if(!clients.length){el.innerHTML='<div class="empty">No clients yet.<br>Import an Excel sheet above to add them.</div>';return}
+  el.innerHTML=clients.map(function(c){
+    var phoneHtml=c.phone?'<div style="margin-top:3px"><a class="phone" href="tel:'+cleanPhone(c.phone)+'">'+esc(c.phone)+'</a></div>':'<div style="margin-top:3px;font-size:12.5px;color:var(--muted)">No phone number</div>';
+    return '<div class="client-row"><div style="flex:1;min-width:0"><b>'+esc(c.name)+'</b> <span style="color:var(--muted);font-size:13px">· '+esc(c.area||"—")+'</span><small>'+esc(c.freq)+' · '+esc(c.dur)+' · Last: '+esc(c.last)+(c.defTime?' · Usual: '+esc(c.defDay)+' '+esc(c.defTime):'')+'</small>'+phoneHtml+'</div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><span class="due'+(c.dueNow?"":" later")+'">'+(c.dueNow?"Due "+esc(c.next):esc(c.next))+'</span><span class="crew-pill">Crew of '+c.crewSize+'</span></div></div>';
+  }).join("");
+}
+function renderPicker(){
+  var pickerEl=document.getElementById("clientPicker");
+  if(!pickerEl) return;
+  var withSlots=clients.filter(function(c){return c.defTime});
+  if(!withSlots.length){pickerEl.innerHTML='<option value="0">'+(clients[0]?clients[0].name:"No clients")+'</option>';bookClient=0;return}
+  pickerEl.innerHTML=withSlots.map(function(c){return '<option value="'+clients.indexOf(c)+'">'+esc(c.name)+" — "+esc(c.area)+" (usual: "+esc(c.defDay)+" "+esc(c.defTime)+")</option>"}).join("");
+  if(bookClient>=clients.length||!clients[bookClient]||!clients[bookClient].defTime){bookClient=clients.indexOf(withSlots[0])}
+  pickerEl.value=String(bookClient);
+}
+renderClients();
+
+var weekDays=[["Mon","Dec 14"],["Tue","Dec 15"],["Wed","Dec 16"],["Thu","Dec 17"],["Fri","Dec 18"],["Sat","Dec 19"]];
+var slotTimes=["8:00 AM","11:00 AM","2:00 PM"];
+var booked={"Mon|8:00 AM":1,"Mon|2:00 PM":1,"Wed|2:00 PM":1,"Thu|11:00 AM":1,"Fri|2:00 PM":1,"Sat|11:00 AM":1};
+var bookClient=0, picked=null, confirmedKey=null;
+var picker=document.getElementById("clientPicker");
+renderPicker();
+function renderBooking(){
+  if(!clients.length){document.getElementById("inquiryMsg").textContent="Import clients to preview the Monday message.";document.getElementById("slotGrid").innerHTML='<div class="empty">No clients yet — import a sheet in Clients.</div>';return}
+  var c=clients[bookClient]||clients[0];
+  var first=(c.name||"there").split(" ")[0];
+  var freqLabel=(c.freq||"regular").toLowerCase();
+  var inquiryText="Hi "+first+"! It's Suaby's Cleaning Service — you're due for your "+freqLabel+" clean this week.\n\nWe've held your usual slot: "+c.defDay+", "+c.defTime+" (about "+c.dur+", crew of "+c.crewSize+").\nTap the link to keep it, or pick another open slot — greyed-out ones are taken:\n[booking page link]\n\nThank you! — Suaby's team";
+  document.getElementById("inquiryMsg").textContent=inquiryText;
+  document.getElementById("openInquirySms").setAttribute("href",smsHref(inquiryText,c.phone||""));
+  document.getElementById("slotGrid").innerHTML=weekDays.map(function(d){
+    var slots=slotTimes.map(function(t){
+      var key=d[0]+"|"+t;
+      var isBooked=!!booked[key], isDef=(d[0]===c.defDay&&t===c.defTime), isPick=(picked===key), isConf=(confirmedKey===key);
+      var cls="slot"+(isConf?" confirmed":isPick?" selected":isBooked?" booked":isDef?" default":"");
+      var sub=isConf?"Confirmed":isBooked?"Taken":isPick?"Selected":isDef?"Your usual slot":"Crew of "+c.crewSize+" · "+c.dur;
+      return '<button class="'+cls+'" data-slot="'+key+'" '+(isBooked||isConf?"disabled":"")+'><span class="t">'+t+'</span><small>'+sub+'</small></button>';
+    }).join("");
+    return '<div class="slotday"><h3>'+d[0]+' <span>'+d[1]+'</span></h3>'+slots+'</div>';
+  }).join("");
+  document.querySelectorAll("[data-slot]").forEach(function(b){b.addEventListener("click",function(){picked=b.getAttribute("data-slot");confirmedKey=null;renderBooking()})});
+  var ct=document.getElementById("confirmText"), cb=document.getElementById("confirmSlot");
+  if(confirmedKey){var p=confirmedKey.split("|");ct.innerHTML="<b>Booked:</b> "+c.name+" · "+p[0]+", "+p[1]+" · crew of "+c.crewSize;cb.disabled=true;cb.textContent="Confirmed ✓";}
+  else if(picked){var q=picked.split("|");ct.innerHTML="Selected: <b>"+q[0]+", "+q[1]+"</b> for "+c.name+" ("+c.dur+", crew of "+c.crewSize+")";cb.disabled=false;cb.textContent="Confirm slot";}
+  else{ct.textContent="No slot picked — usual is "+c.defDay+" "+c.defTime+".";cb.disabled=true;cb.textContent="Confirm slot";}
+}
+picker.addEventListener("change",function(){bookClient=parseInt(picker.value);picked=null;confirmedKey=null;renderBooking()});
+document.getElementById("confirmSlot").addEventListener("click",function(){if(!picked)return;booked[picked]=1;confirmedKey=picked;picked=null;renderBooking();toast("Confirmed — added to schedule")});
+document.getElementById("copyInquiry").addEventListener("click",function(){if(navigator.clipboard){navigator.clipboard.writeText(document.getElementById("inquiryMsg").textContent)} toast("Message copied")});
+
+/* ---------- Excel / CSV import ---------- */
+function setImportStatus(text,ok){
+  var el=document.getElementById("importStatus");
+  el.textContent=text; el.className="import-status show "+(ok?"ok":"err");
+}
+function normHeader(h){return String(h||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+var colAliases={
+  name:["name","client","clientname","customer","customername","fullname"],
+  phone:["phone","phonenumber","mobile","cell","telephone","number","contactnumber","cellphone"],
+  area:["area","neighborhood","neighbourhood","location","address"],
+  freq:["frequency","freq","howoften","cleanfrequency","servicefrequency"],
+  last:["lastcleaned","lastclean","last","lastcleaneddate","lastservice","lastvisit"],
+  dur:["duration","dur","timeneeded","hours","length","cleaningtime","estimatedtime"],
+  crewSize:["crewsize","crew","teamsize","cleaners","numberofcleaners","crewneeded"],
+  defDay:["defaultday","usualday","day","dayofweek","scheduleday"],
+  defTime:["defaulttime","usualtime","time","slottime","starttime","scheduletime"],
+  next:["nextdue","next","nextclean","nextcleaning","due","duedate","nextvisit"]
+};
+function pickVal(row,aliases){
+  for(var k in row){ if(aliases.indexOf(normHeader(k))!==-1){ var v=row[k]; if(v!==null&&v!==undefined&&String(v).trim()!=="") return v; } }
+  return "";
+}
+function cellText(v){
+  if(v===null||v===undefined) return "";
+  if(v instanceof Date){ return v.toLocaleDateString("en-US",{month:"short",day:"numeric"}) }
+  return String(v).trim();
+}
+function normFreq(raw){
+  var s=cellText(raw); if(!s) return "Weekly";
+  var low=s.toLowerCase();
+  if(low.indexOf("biweek")!==-1||low.indexOf("2 week")!==-1||low.indexOf("two week")!==-1||low.indexOf("fortnight")!==-1) return "Every 2 weeks";
+  if(low.indexOf("week")!==-1) return "Weekly";
+  if(low.indexOf("month")!==-1) return "Monthly";
+  if(low.indexOf("one")!==-1) return "One-off";
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
+function normDay(raw){
+  var s=cellText(raw); if(!s) return "Tue";
+  var d=s.slice(0,3); return d.charAt(0).toUpperCase()+d.slice(1,3).toLowerCase();
+}
+function normDur(raw){
+  var s=cellText(raw); if(!s) return "2 hrs";
+  if(/^\d+(\.\d+)?$/.test(s)) return s+" hrs";
+  return s;
+}
+function normCrew(raw){
+  var n=parseInt(cellText(raw),10);
+  if(isNaN(n)) return 2;
+  if(n<1) return 1; if(n>4) return 4;
+  return n;
+}
+function rowsToClients(rows){
+  var out=[];
+  rows.forEach(function(row){
+    var name=cellText(pickVal(row,colAliases.name));
+    if(!name) return;
+    var freq=normFreq(pickVal(row,colAliases.freq));
+    var nextRaw=cellText(pickVal(row,colAliases.next));
+    var next, dueNow;
+    if(nextRaw && nextRaw!=="—" && nextRaw!=="-"){
+      next=nextRaw;
+      dueNow = !(freq==="Monthly"&&/^jan/i.test(nextRaw)) && !/^jan/i.test(nextRaw);
+      if(freq==="One-off") dueNow=false;
+    } else if(freq==="Weekly"||freq==="Every 2 weeks"){
+      next="This week"; dueNow=true;
+    } else {
+      next="—"; dueNow=false;
+    }
+    out.push({
+      name:name,
+      phone:cellText(pickVal(row,colAliases.phone)),
+      area:cellText(pickVal(row,colAliases.area))||"—",
+      dur:normDur(pickVal(row,colAliases.dur)),
+      crewSize:normCrew(pickVal(row,colAliases.crewSize)),
+      freq:freq,
+      last:cellText(pickVal(row,colAliases.last))||"—",
+      defDay:normDay(pickVal(row,colAliases.defDay)),
+      defTime:cellText(pickVal(row,colAliases.defTime)),
+      next:next,
+      dueNow:dueNow
+    });
+  });
+  return out;
+}
+function applyImportedClients(newClients,fileName){
+  clients=newClients;
+  bookClient=0; picked=null; confirmedKey=null;
+  renderClients(); renderPicker(); renderBooking(); render();
+  var withPhone=newClients.filter(function(c){return c.phone}).length;
+  setImportStatus("Imported "+newClients.length+" clients from "+fileName+" — "+withPhone+" with phone numbers. Roster, booking page and message buttons now use this data.",true);
+  toast("Imported "+newClients.length+" clients");
+}
+function handleImportFile(file){
+  if(!file) return;
+  if(typeof XLSX==="undefined"){ setImportStatus("Import library didn't load — check your connection and try again.",false); return }
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var data=new Uint8Array(e.target.result);
+      var wb=XLSX.read(data,{type:"array",cellDates:true});
+      var ws=wb.Sheets[wb.SheetNames[0]];
+      var rows=XLSX.utils.sheet_to_json(ws,{defval:""});
+      if(!rows.length){ setImportStatus("That sheet looks empty — no data rows found under the header row.",false); return }
+      var parsed=rowsToClients(rows);
+      if(!parsed.length){ setImportStatus("No clients found — the sheet needs a Name column. Download the template to see the format.",false); return }
+      applyImportedClients(parsed,file.name);
+    }catch(err){
+      setImportStatus("Couldn't read that file. Use an .xlsx, .xls or .csv sheet with a header row.",false);
+    }
+  };
+  reader.onerror=function(){ setImportStatus("Couldn't read that file — try again.",false) };
+  reader.readAsArrayBuffer(file);
+}
+document.getElementById("importBtn").addEventListener("click",function(){document.getElementById("fileInput").click()});
+document.getElementById("fileInput").addEventListener("change",function(e){handleImportFile(e.target.files[0]); e.target.value=""});
+var importPanel=document.getElementById("importPanel");
+importPanel.addEventListener("dragover",function(e){e.preventDefault();importPanel.style.borderColor="var(--teal)"});
+importPanel.addEventListener("dragleave",function(){importPanel.style.borderColor=""});
+importPanel.addEventListener("drop",function(e){e.preventDefault();importPanel.style.borderColor="";if(e.dataTransfer&&e.dataTransfer.files.length)handleImportFile(e.dataTransfer.files[0])});
+document.getElementById("templateBtn").addEventListener("click",function(){
+  var csv="Name,Phone,Area,Frequency,Last Cleaned,Duration,Crew Size,Default Day,Default Time,Next Due\n"
+  +"Jane D.,512-555-0100,Hyde Park,Weekly,Dec 1,2 hrs,2,Tue,8:00 AM,Tue Dec 8\n"
+  +"Alex R.,512-555-0101,Round Rock,Every 2 weeks,Nov 24,2.5 hrs,2,Tue,11:00 AM,Tue Dec 8\n"
+  +"Sam K.,512-555-0102,Circle C,Every 2 weeks,Nov 27,2.5 hrs,3,Fri,11:00 AM,Fri Dec 11\n";
+  var blob=new Blob([csv],{type:"text/csv"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download="suabys-clients-template.csv"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+  toast("Template downloaded — fill it in Excel, then Import");
+});
+document.getElementById("resetDemoBtn").addEventListener("click",function(){
+  clients=demoClients.slice(); bookClient=0; picked=null; confirmedKey=null;
+  renderClients(); renderPicker(); renderBooking(); render();
+  setImportStatus("Back to the 8 demo clients.",true);
+  toast("Demo clients restored");
+});
+
+renderBooking();
+render();
+</script>
+</body>
+</html>
